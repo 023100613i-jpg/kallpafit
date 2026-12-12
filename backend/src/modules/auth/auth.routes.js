@@ -37,14 +37,14 @@ router.post('/register', async (req, res) => {
     const rolCliente = await prisma.rol.upsert({
       where: { nombre: 'Cliente' },
       update: {},
-      create: { nombre: 'Cliente', descripcion: 'Usuario deportista de KALLPAFIT' }
+      create: { nombre: 'Cliente' }
     });
 
     const nombreBiotipo = biotipoNombre || 'Ectomorfo';
     const biotipo = await prisma.biotipo.upsert({
       where: { nombre: nombreBiotipo },
       update: {},
-      create: { nombre: nombreBiotipo, descripcion: `Biotipo ${nombreBiotipo}` }
+      create: { nombre: nombreBiotipo }
     });
 
     const meses = Number(meses_progreso) || 0;
@@ -55,7 +55,7 @@ router.post('/register', async (req, res) => {
     const nivel = await prisma.nivel.upsert({
       where: { nombre: nivelNombre },
       update: {},
-      create: { nombre: nivelNombre, descripcion: `Nivel ${nivelNombre}` }
+      create: { nombre: nivelNombre }
     });
 
     const estaturaNum = Number(estatura_cm) || 170;
