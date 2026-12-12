@@ -26,10 +26,12 @@ function consejosPerfil(p) {
   ];
 }
 
-const videoId = (url) => url?.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/)?.[1];
+export const videoId = (url) => url?.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/|vid:)([\w-]{11})/)?.[1];
 const tarjeta = 'bg-white border border-zinc-200 rounded-3xl p-5 shadow-sm';
 
 export default function MiPlan({ perfil, tutoriales }) {
+  // App.jsx siempre envía el perfil; esto solo ocurre si el archivo se abre por separado
+  if (!perfil) return <p className="p-6 text-sm">Este archivo es una parte de la web y necesita los datos de App.jsx. No se puede ver por separado.</p>;
   return (
     <section className="space-y-4">
       <h2 className="text-xl font-extrabold flex items-center gap-2"><UserCheck className="w-5 h-5 text-red-600" /> Consejos para tu perfil</h2>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BookOpen, CheckCircle2, Dumbbell, Eye, EyeOff, Flame, ImagePlus, LayoutDashboard, LogOut, Pencil, Plus, Search, ShoppingBag, Store, Trophy, Users, X } from 'lucide-react';
 import api from './services/api';
+import { videoId } from './MiPlan';
 
 const SECCIONES = {
   producto: { titulo: 'Productos', nuevo: 'Nuevo producto', icon: ShoppingBag },
@@ -90,9 +91,16 @@ export default function Admin({ onLogout }) {
     setError('');
     if (form.en_oferta && !(Number(form.precio_oferta) > 0 && Number(form.precio_oferta) < Number(form.precio)))
       return setError('El precio de oferta debe ser menor que el precio normal.');
+    let registro = form;
+    if (tab === 'tutorial' && form.url_video) {
+      const id = videoId(form.url_video);
+      if (id) registro = { ...form, url_video: `https://youtu.be/${id}` };
+      else if (!/^https?:/.test(form.url_video) || form.url_video.length > 255)
+        return setError('No reconozco ese enlace. En YouTube usa Compartir y luego Copiar enlace.');
+    }
     setGuardando(true);
     try {
-      await enviar(tab, tab === 'rutina' ? { ...form, contenido: form.contenido.split('\n').filter(Boolean).join(' | ') } : form);
+      await enviar(tab, tab === 'rutina' ? { ...form, contenido: form.contenido.split('\n').filter(Boolean).join(' | ') } : registro);
       setForm(null);
     } catch (err) { fallo(err); } finally { setGuardando(false); }
   };
@@ -232,9 +240,12 @@ export default function Admin({ onLogout }) {
                   </div>
                 );
                 return (
-                  <label key={f.name} className={`block text-xs font-bold text-zinc-700 space-y-1.5 ${f.type === 't' || f.name === 'nombre' ? 'sm:col-span-2' : ''}`}>
+                  <label key={f.name} className={`block text-xs font-bold text-zinc-700 space-y-1.5 ${f.type === 't' || ['nombre', 'titulo', 'url_video'].includes(f.name) ? 'sm:col-span-2' : ''}`}>
                     <span>{tab === 'rutina' && f.name === 'contenido' ? 'Entrenamiento (un día por línea)' : etiqueta}</span>
                     {entrada(f)}
+                    {f.name === 'url_video' && form.url_video && (videoId(form.url_video)
+                      ? <iframe className="w-full aspect-video rounded-xl" src={`https://www.youtube.com/embed/${videoId(form.url_video)}`} title="Vista previa del video" allowFullScreen />
+                      : <span className="block text-red-600">No es un video de YouTube, así que no se verá dentro de la página.</span>)}
                   </label>
                 );
               })}
