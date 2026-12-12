@@ -44,7 +44,7 @@ router.post('/register', async (req, res) => {
     const biotipo = await prisma.biotipo.upsert({
       where: { nombre: nombreBiotipo },
       update: {},
-      create: { nombre: nombreBiotipo }
+      create: { nombre: nombreBiotipo, descripcion: `Biotipo ${nombreBiotipo}` }
     });
 
     const meses = Number(meses_progreso) || 0;
@@ -55,7 +55,7 @@ router.post('/register', async (req, res) => {
     const nivel = await prisma.nivel.upsert({
       where: { nombre: nivelNombre },
       update: {},
-      create: { nombre: nivelNombre }
+      create: { nombre: nivelNombre, descripcion: `Nivel ${nivelNombre}` }
     });
 
     const estaturaNum = Number(estatura_cm) || 170;
