@@ -356,6 +356,9 @@ export default function App() {
   const [ubicacionGPS, setUbicacionGPS] = useState(null);
   const [gpsStatus, setGpsStatus] = useState('idle');
   const [gymMapaActivo, setGymMapaActivo] = useState(null);
+  const [gymCat, setGymCat] = useState('Todos');
+  const [gymBusca, setGymBusca] = useState('');
+  const [gymBaratos, setGymBaratos] = useState(false);
   const [climaCusco, setClimaCusco] = useState(null);
 
   const [competenciaSeleccionada, setCompetenciaSeleccionada] = useState(null);
@@ -1012,6 +1015,10 @@ export default function App() {
       ? tutoriales
       : CONSEJOS_RESPALDO[perfil.nivel.nombre] || CONSEJOS_RESPALDO.Principiante;
 
+  const filtrarGyms = (lista) => lista
+    .filter((g) => (gymCat === 'Todos' || g.categoria_precio === gymCat) && `${g.nombre} ${g.direccion}`.toLowerCase().includes(gymBusca.toLowerCase()))
+    .sort((a, b) => (gymBaratos ? a.precio_mensual - b.precio_mensual : 0));
+
   const gimnasiosConGPS = gimnasios
     .map((gym, idx) => {
       const coords = { lat: Number(gym.latitud), lng: Number(gym.longitud) };
@@ -1327,9 +1334,23 @@ export default function App() {
                 <strong>Medidas</strong>.
               </div>
             ) : (
+              <>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  value={gymBusca}
+                  onChange={(e) => setGymBusca(e.target.value)}
+                  placeholder="Buscar por nombre o dirección"
+                  className="flex-1 min-w-52 bg-white border border-zinc-300 rounded-xl px-3.5 py-2 text-xs font-medium focus:outline-none focus:border-red-600"
+                />
+                {['Todos', ...new Set(gimnasiosConGPS.map((g) => g.categoria_precio))].map((c) => (
+                  <button key={c} onClick={() => setGymCat(c)} className={`px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer ${gymCat === c ? 'bg-zinc-950 text-white' : 'bg-white border border-zinc-200'}`}>{c}</button>
+                ))}
+                <button onClick={() => setGymBaratos(!gymBaratos)} aria-pressed={gymBaratos} className={`px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer ${gymBaratos ? 'bg-red-600 text-white' : 'bg-white border border-zinc-200'}`}>Más baratos primero</button>
+              </div>
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {gimnasiosConGPS.map((gym) => {
+                <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 content-start">
+                  {!filtrarGyms(gimnasiosConGPS).length && <p className="sm:col-span-2 text-sm text-zinc-500">Ningún gimnasio coincide con tu búsqueda.</p>}
+                  {filtrarGyms(gimnasiosConGPS).map((gym) => {
                     const esSeleccionado = gymMapaActivo?.id_gimnasio === gym.id_gimnasio;
                     return (
                       <div
@@ -1385,7 +1406,7 @@ export default function App() {
 
                 <div
                   ref={mapaSectionRef}
-                  className="lg:col-span-5 bg-zinc-950 text-white rounded-3xl overflow-hidden border-2 border-zinc-800 flex flex-col justify-between shadow-xl"
+                  className="lg:col-span-5 bg-zinc-950 text-white rounded-3xl overflow-hidden border-2 border-zinc-800 flex flex-col shadow-xl self-start lg:sticky lg:top-24"
                 >
                   <div className="p-5 flex items-center justify-between border-b border-white/10">
                     <div>
@@ -1411,7 +1432,7 @@ export default function App() {
                     )}
                   </div>
 
-                  <div className="w-full h-72 bg-zinc-900">
+                  <div className="w-full h-80 lg:h-[26rem] bg-zinc-900">
                     {gymMapaActivo?.coords && (
                       <iframe
                         key={`${gymMapaActivo.id_gimnasio}-${gymMapaActivo.coords.lat}-${gymMapaActivo.coords.lng}`}
@@ -1421,10 +1442,10 @@ export default function App() {
                         style={{ border: 0 }}
                         loading="lazy"
                         src={`https://www.openstreetmap.org/export/embed.html?bbox=${
-                          gymMapaActivo.coords.lng - 0.01
-                        }%2C${gymMapaActivo.coords.lat - 0.007}%2C${
-                          gymMapaActivo.coords.lng + 0.01
-                        }%2C${gymMapaActivo.coords.lat + 0.007}&layer=mapnik&marker=${
+                          gymMapaActivo.coords.lng - 0.005
+                        }%2C${gymMapaActivo.coords.lat - 0.004}%2C${
+                          gymMapaActivo.coords.lng + 0.005
+                        }%2C${gymMapaActivo.coords.lat + 0.004}&layer=mapnik&marker=${
                           gymMapaActivo.coords.lat
                         }%2C${gymMapaActivo.coords.lng}`}
                       />
@@ -1432,6 +1453,7 @@ export default function App() {
                   </div>
                 </div>
               </div>
+              </>
             )}
           </section>
         )}
