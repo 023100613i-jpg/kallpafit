@@ -34,29 +34,42 @@ router.post('/register', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Ese correo ya está registrado.' });
     }
 
-    const rolCliente = await prisma.rol.upsert({
+   const rolCliente = await prisma.rol.upsert({
       where: { nombre: 'Cliente' },
       update: {},
       create: { nombre: 'Cliente' }
     });
 
     const nombreBiotipo = biotipoNombre || 'Ectomorfo';
-    const biotipo = await prisma.biotipo.upsert({
-      where: { nombre: nombreBiotipo },
-      update: {},
-      create: { nombre: nombreBiotipo, descripcion: `Biotipo ${nombreBiotipo}` }
+    let biotipo = await prisma.biotipo.findUnique({
+      where: { nombre: nombreBiotipo }
     });
+    if (!biotipo) {
+      biotipo = await prisma.biotipo.create({
+        data: {
+          nombre: nombreBiotipo,
+          descripcion: `Biotipo ${nombreBiotipo}`,
+          caracteristicas: `Características generales de biotipo ${nombreBiotipo}`
+        }
+      });
+    }
 
     const meses = Number(meses_progreso) || 0;
     let nivelNombre = 'Principiante';
     if (meses >= 12) nivelNombre = 'Avanzado';
     else if (meses >= 5) nivelNombre = 'Intermedio';
 
-    const nivel = await prisma.nivel.upsert({
-      where: { nombre: nivelNombre },
-      update: {},
-      create: { nombre: nivelNombre, descripcion: `Nivel ${nivelNombre}` }
+    let nivel = await prisma.nivel.findUnique({
+      where: { nombre: nivelNombre }
     });
+    if (!nivel) {
+      nivel = await prisma.nivel.create({
+        data: {
+          nombre: nivelNombre,
+          descripcion: `Nivel ${nivelNombre}`
+        }
+      });
+    }
 
     const estaturaNum = Number(estatura_cm) || 170;
     const pesoNum = Number(peso_kg) || 65;
