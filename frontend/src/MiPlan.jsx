@@ -53,6 +53,7 @@ export default function MiPlan({ perfil, tutoriales }) {
             <h3 className="text-base font-extrabold">{t.titulo}</h3>
             {t.contenido.split(/\n|(?<=\.)\s+(?=\d\.\s)/).map((paso) => <p key={paso} className="text-sm text-zinc-600 mt-2 leading-relaxed">{paso}</p>)}
             {t.url_video && !videoId(t.url_video) && /^https?:/.test(t.url_video) && <a href={t.url_video} target="_blank" rel="noreferrer" className="inline-block mt-3 text-xs font-extrabold text-red-600 underline">Ver video</a>}
+            {!t.url_video && <p className="mt-3 text-xs font-bold text-zinc-400">Sin video por ahora</p>}
           </article>
         ))}
       </div>

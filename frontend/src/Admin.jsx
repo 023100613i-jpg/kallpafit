@@ -110,7 +110,7 @@ export default function Admin({ onLogout }) {
     tienda: (r) => [r.direccion, r.ciudad],
     gimnasio: (r) => [r.direccion, `${soles(r.precio_mensual)} al mes`],
     rutina: (r) => [`${nombre('biotipo', r.id_biotipo)}, ${nombre('nivel', r.id_nivel)}, ${r.genero_destino}`, `${r.dias_semana} días`],
-    tutorial: (r) => [`${r.tipo}, ${nombre('nivel', r.id_nivel)}`, ''],
+    tutorial: (r) => [`${r.tipo}, ${nombre('nivel', r.id_nivel)}`, r.url_video ? 'Con video' : 'Sin video'],
     competencia: (r) => [`${r.ciudad}, ${new Date(r.fecha_evento).toLocaleDateString('es-PE', { timeZone: 'UTC' })}`, `Mínimo ${r.meses_requeridos} meses`],
     usuario: (r) => [r.email, nombre('rol', r.id_rol)]
   };
