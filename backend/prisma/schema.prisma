@@ -1,0 +1,232 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Rol {
+  id_rol   Int       @id @default(autoincrement())
+  nombre   String    @unique @db.VarChar(50)
+  usuarios Usuario[]
+}
+
+model Usuario {
+  id_usuario     Int            @id @default(autoincrement())
+  nombre         String         @db.VarChar(100)
+  apellido       String         @db.VarChar(100)
+  email          String         @unique @db.VarChar(150)
+  password       String         @db.VarChar(255)
+  id_rol         Int
+  rol            Rol            @relation(fields: [id_rol], references: [id_rol])
+  estado         Boolean        @default(true)
+  fecha_registro DateTime       @default(now())
+  perfil         PerfilFitness?
+  calificaciones Calificacion[]
+  visitas        Visita[]
+}
+
+model Biotipo {
+  id_biotipo      Int             @id @default(autoincrement())
+  nombre          String          @unique @db.VarChar(50)
+  descripcion     String          @db.VarChar(250)
+  caracteristicas String          @db.Text
+  imagen_url      String          @db.VarChar(255)
+  perfiles        PerfilFitness[]
+  productos       Producto[]
+  rutinas         Rutina[]
+}
+
+model Nivel {
+  id_nivel      Int             @id @default(autoincrement())
+  nombre        String          @unique @db.VarChar(30)
+  meses_minimos Int
+  descripcion   String          @db.VarChar(200)
+  perfiles      PerfilFitness[]
+  productos     Producto[]
+  rutinas       Rutina[]
+  tutoriales    Tutorial[]
+  competencias  Competencia[]
+}
+
+model PerfilFitness {
+  id_perfil           Int      @id @default(autoincrement())
+  id_usuario          Int      @unique
+  usuario             Usuario  @relation(fields: [id_usuario], references: [id_usuario])
+  genero              String   @db.VarChar(10)
+  edad                Int
+  ocupacion           String?  @db.VarChar(80)
+  presupuesto_mensual Decimal  @db.Decimal(8, 2)
+  disponibilidad      String   @db.VarChar(20)
+  estatura_cm         Decimal  @db.Decimal(5, 1)
+  peso_kg             Decimal  @db.Decimal(5, 1)
+  zona_muscular       String   @db.VarChar(50)
+  meses_progreso      Int      @default(0)
+  id_biotipo          Int
+  biotipo             Biotipo  @relation(fields: [id_biotipo], references: [id_biotipo])
+  id_nivel            Int
+  nivel               Nivel    @relation(fields: [id_nivel], references: [id_nivel])
+  imc                 Decimal  @db.Decimal(4, 2)
+  fecha_actualizacion DateTime @updatedAt
+}
+
+model Gimnasio {
+  id_gimnasio           Int               @id @default(autoincrement())
+  nombre                String            @db.VarChar(120)
+  direccion             String            @db.VarChar(200)
+  ciudad                String            @db.VarChar(80)
+  latitud               Decimal           @db.Decimal(9, 6)
+  longitud              Decimal           @db.Decimal(9, 6)
+  categoria_precio      String            @db.VarChar(20)
+  precio_mensual        Decimal           @db.Decimal(8, 2)
+  horario               String            @db.VarChar(150)
+  tiene_app_propia      Boolean           @default(false)
+  calificacion_promedio Decimal           @default(0) @db.Decimal(3, 2)
+  descripcion           String            @db.Text
+  estado                Boolean           @default(true)
+  maquinas              GimnasioMaquina[]
+  promociones           Promocion[]
+  entrenadores          Entrenador[]
+  calificaciones        Calificacion[]
+  visitas               Visita[]
+}
+
+model Maquina {
+  id_maquina  Int               @id @default(autoincrement())
+  nombre      String            @db.VarChar(100)
+  descripcion String            @db.VarChar(200)
+  gimnasios   GimnasioMaquina[]
+}
+
+model GimnasioMaquina {
+  id_gimnasio  Int
+  gimnasio     Gimnasio @relation(fields: [id_gimnasio], references: [id_gimnasio])
+  id_maquina   Int
+  maquina      Maquina  @relation(fields: [id_maquina], references: [id_maquina])
+  es_exclusiva Boolean  @default(false)
+
+  @@id([id_gimnasio, id_maquina])
+}
+
+model Promocion {
+  id_promocion         Int      @id @default(autoincrement())
+  id_gimnasio          Int
+  gimnasio             Gimnasio @relation(fields: [id_gimnasio], references: [id_gimnasio])
+  descripcion          String   @db.VarChar(200)
+  edad_min             Int?
+  edad_max             Int?
+  descuento_porcentaje Decimal  @db.Decimal(5, 2)
+  fecha_inicio         DateTime @db.Date
+  fecha_fin            DateTime @db.Date
+  estado               Boolean  @default(true)
+}
+
+model Entrenador {
+  id_entrenador Int      @id @default(autoincrement())
+  id_gimnasio   Int
+  gimnasio      Gimnasio @relation(fields: [id_gimnasio], references: [id_gimnasio])
+  nombre        String   @db.VarChar(100)
+  especialidad  String   @db.VarChar(100)
+  descripcion   String   @db.VarChar(250)
+  estado        Boolean  @default(true)
+}
+
+model Calificacion {
+  id_calificacion Int      @id @default(autoincrement())
+  id_usuario      Int
+  usuario         Usuario  @relation(fields: [id_usuario], references: [id_usuario])
+  id_gimnasio     Int
+  gimnasio        Gimnasio @relation(fields: [id_gimnasio], references: [id_gimnasio])
+  puntaje         Int
+  comentario      String?  @db.VarChar(250)
+  fecha           DateTime @default(now())
+
+  @@unique([id_usuario, id_gimnasio])
+}
+
+model Visita {
+  id_visita   Int      @id @default(autoincrement())
+  id_usuario  Int
+  usuario     Usuario  @relation(fields: [id_usuario], references: [id_usuario])
+  id_gimnasio Int
+  gimnasio    Gimnasio @relation(fields: [id_gimnasio], references: [id_gimnasio])
+  fecha_hora  DateTime
+  estado      String   @default("Pendiente") @db.VarChar(20)
+}
+
+model Tienda {
+  id_tienda             Int        @id @default(autoincrement())
+  nombre                String     @db.VarChar(120)
+  direccion             String     @db.VarChar(200)
+  ciudad                String     @db.VarChar(80)
+  latitud               Decimal    @db.Decimal(9, 6)
+  longitud              Decimal    @db.Decimal(9, 6)
+  calificacion_promedio Decimal    @default(0) @db.Decimal(3, 2)
+  estado                Boolean    @default(true)
+  productos             Producto[]
+  sitio_web             String?    @db.VarChar(255)
+}
+
+model Producto {
+  id_producto       Int      @id @default(autoincrement())
+  id_tienda         Int
+  tienda            Tienda   @relation(fields: [id_tienda], references: [id_tienda])
+  id_biotipo        Int?
+  biotipo           Biotipo? @relation(fields: [id_biotipo], references: [id_biotipo])
+  id_nivel          Int?
+  nivel             Nivel?   @relation(fields: [id_nivel], references: [id_nivel])
+  nombre            String   @db.VarChar(150)
+  tipo              String   @db.VarChar(20)
+  descripcion       String   @db.Text
+  precio            Decimal  @db.Decimal(8, 2)
+  en_oferta         Boolean  @default(false)
+  precio_oferta     Decimal? @db.Decimal(8, 2)
+  calorias          Int?
+  dosis_recomendada String?  @db.VarChar(200)
+  genero_destino    String   @db.VarChar(10)
+  codigo_barras     String?  @db.VarChar(30)
+  unidades_vendidas Int      @default(0)
+  veces_consultado  Int      @default(0)
+  estado            Boolean  @default(true)
+  imagen_url        String?  @db.Text
+}
+
+model Rutina {
+  id_rutina      Int     @id @default(autoincrement())
+  id_biotipo     Int
+  biotipo        Biotipo @relation(fields: [id_biotipo], references: [id_biotipo])
+  id_nivel       Int
+  nivel          Nivel   @relation(fields: [id_nivel], references: [id_nivel])
+  nombre         String  @db.VarChar(120)
+  dias_semana    Int
+  genero_destino String  @db.VarChar(10)
+  objetivo       String  @db.VarChar(50)
+  contenido      String  @db.Text
+  estado         Boolean @default(true)
+}
+
+model Tutorial {
+  id_tutorial Int     @id @default(autoincrement())
+  id_nivel    Int
+  nivel       Nivel   @relation(fields: [id_nivel], references: [id_nivel])
+  titulo      String  @db.VarChar(150)
+  tipo        String  @db.VarChar(20)
+  contenido   String  @db.Text
+  url_video   String? @db.VarChar(255)
+  estado      Boolean @default(true)
+}
+
+model Competencia {
+  id_competencia   Int      @id @default(autoincrement())
+  id_nivel_minimo  Int
+  nivel_minimo     Nivel    @relation(fields: [id_nivel_minimo], references: [id_nivel])
+  nombre           String   @db.VarChar(150)
+  descripcion      String   @db.Text
+  ciudad           String   @db.VarChar(80)
+  fecha_evento     DateTime @db.Date
+  categoria        String   @db.VarChar(50)
+  meses_requeridos Int      @default(5)
+  requisitos       String   @db.Text
+  estado           Boolean  @default(true)
+}
