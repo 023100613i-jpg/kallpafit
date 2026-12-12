@@ -25,23 +25,43 @@ router.post('/register', async (req, res) => {
       biotipoNombre
     } = req.body;
 
+    if (!nombre || !apellido || !email || !password) {
+      return res.status(400).json({ success: false, message: 'Completa todos los datos de cuenta.' });
+    }
+
     const existe = await prisma.usuario.findUnique({ where: { email } });
     if (existe) {
       return res.status(400).json({ success: false, message: 'Ese correo ya está registrado.' });
     }
 
-    const rolCliente = await prisma.rol.findUnique({ where: { nombre: 'Cliente' } });
-    const biotipo = await prisma.biotipo.findUnique({ where: { nombre: biotipoNombre || 'Ectomorfo' } });
+    const rolCliente = await prisma.rol.upsert({
+      where: { nombre: 'Cliente' },
+      update: {},
+      create: { nombre: 'Cliente', descripcion: 'Usuario deportista de KALLPAFIT' }
+    });
+
+    const nombreBiotipo = biotipoNombre || 'Ectomorfo';
+    const biotipo = await prisma.biotipo.upsert({
+      where: { nombre: nombreBiotipo },
+      update: {},
+      create: { nombre: nombreBiotipo, descripcion: `Biotipo ${nombreBiotipo}` }
+    });
 
     const meses = Number(meses_progreso) || 0;
     let nivelNombre = 'Principiante';
     if (meses >= 12) nivelNombre = 'Avanzado';
     else if (meses >= 5) nivelNombre = 'Intermedio';
 
-    const nivel = await prisma.nivel.findUnique({ where: { nombre: nivelNombre } });
+    const nivel = await prisma.nivel.upsert({
+      where: { nombre: nivelNombre },
+      update: {},
+      create: { nombre: nivelNombre, descripcion: `Nivel ${nivelNombre}` }
+    });
 
-    const estaturaM = Number(estatura_cm) / 100;
-    const imc = Number((Number(peso_kg) / (estaturaM * estaturaM)).toFixed(2));
+    const estaturaNum = Number(estatura_cm) || 170;
+    const pesoNum = Number(peso_kg) || 65;
+    const estaturaM = estaturaNum / 100;
+    const imc = Number((pesoNum / (estaturaM * estaturaM)).toFixed(2));
     const passwordHash = await bcrypt.hash(password, 10);
 
     const nuevoUsuario = await prisma.usuario.create({
@@ -54,12 +74,12 @@ router.post('/register', async (req, res) => {
         perfil: {
           create: {
             genero: genero || 'Femenino',
-            edad: Number(edad),
+            edad: Number(edad) || 20,
             ocupacion: ocupacion || 'Estudiante',
-            presupuesto_mensual: Number(presupuesto_mensual),
+            presupuesto_mensual: Number(presupuesto_mensual) || 100,
             disponibilidad: disponibilidad || 'Tarde',
-            estatura_cm: Number(estatura_cm),
-            peso_kg: Number(peso_kg),
+            estatura_cm: estaturaNum,
+            peso_kg: pesoNum,
             zona_muscular: zona_muscular || 'Cuerpo completo',
             meses_progreso: meses,
             id_biotipo: biotipo.id_biotipo,
@@ -84,6 +104,7 @@ router.post('/register', async (req, res) => {
       }
     });
   } catch (error) {
+    console.error('Error en /register:', error);
     res.status(500).json({ success: false, message: error.message });
   }
 });
@@ -118,6 +139,7 @@ router.post('/login', async (req, res) => {
       }
     });
   } catch (error) {
+    console.error('Error en /login:', error);
     res.status(500).json({ success: false, message: error.message });
   }
 });
